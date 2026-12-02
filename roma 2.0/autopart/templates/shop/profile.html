@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет — AutoPart{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Личный кабинет — {{ user.username }}</h1>
+
+{% if orders %}
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for order in orders %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <strong>Заказ №{{ order.id }}</strong>
+                        <span class="muted">от {{ order.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                    <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                </div>
+
+                <div class="muted">
+                    Получение: {{ order.get_delivery_type_display }} ({{ order.address }}) | Тел: {{ order.phone }}
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Запчасть</th>
+                                <th>Кол-во</th>
+                                <th>Цена</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.part.brand }} {{ item.part.name }} ({{ item.part.sku }})</td>
+                                    <td>{{ item.quantity }} шт.</td>
+                                    <td>{{ item.price_at_order }} ₽</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer">
+                    <span class="price">Итого: {{ order.total_price }} ₽</span>
+                    {% if order.status == 'new' %}
+                        <form action="{% url 'shop:cancel_order' order.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Отменить заказ</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p class="muted">У вас пока нет оформленных заказов.</p>
+        <div><a href="{% url 'shop:catalog' %}" class="btn btn-primary">Выбрать запчасти</a></div>
+    </div>
+{% endif %}
+{% endblock %}

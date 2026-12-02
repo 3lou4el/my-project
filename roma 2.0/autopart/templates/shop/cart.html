@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — AutoPart{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Корзина</h1>
+
+{% if items %}
+    <div class="table-wrap" style="margin-bottom: 22px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Запчасть</th>
+                    <th>Артикул</th>
+                    <th>Цена</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'shop:part_detail' item.part.pk %}">
+                                <strong>{{ item.part.brand }} {{ item.part.name }}</strong>
+                            </a>
+                        </td>
+                        <td><span class="sku-tag">{{ item.part.sku }}</span></td>
+                        <td>{{ item.part.price }} ₽</td>
+                        <td>
+                            <form action="{% url 'shop:cart_update' item.part.pk %}" method="post" style="display: flex; gap: 6px; max-width: 150px;">
+                                {% csrf_token %}
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.part.stock }}">
+                                <button type="submit" class="btn btn-secondary btn-sm">OK</button>
+                            </form>
+                        </td>
+                        <td><strong>{{ item.subtotal }} ₽</strong></td>
+                        <td>
+                            <form action="{% url 'shop:cart_remove' item.part.pk %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+        <div>
+            <span class="muted">Итого к оплате:</span>
+            <div class="price" style="font-size: 1.6rem;">{{ total }} ₽</div>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <a href="{% url 'shop:catalog' %}" class="btn btn-secondary">Продолжить покупки</a>
+            <a href="{% url 'shop:checkout' %}" class="btn btn-primary">Оформить заказ</a>
+        </div>
+    </div>
+{% else %}
+    <div class="card">
+        <p class="muted">В корзине пока пусто.</p>
+        <div><a href="{% url 'shop:catalog' %}" class="btn btn-primary">Перейти в каталог</a></div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — AutoPart{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Автозапчасти и расходники с точным подбором</h1>
+    <p>Оригинальные запчасти и проверенные аналоги в наличии на складе. Ищите по артикулу (SKU), производителю или модели автомобиля.</p>
+    <form action="{% url 'shop:catalog' %}" method="get" class="search-bar">
+        <input type="text" name="q" placeholder="Например: LUK-3148675, Brembo, Kia Rio, фильтр...">
+        <button type="submit" class="btn btn-primary">Найти запчасть</button>
+    </form>
+</section>
+
+<h2 class="section-title">
+    <span>Категории каталога</span>
+    <a href="{% url 'shop:catalog' %}" class="btn btn-secondary btn-sm">Все товары →</a>
+</h2>
+<div class="grid-3" style="margin-bottom: 36px;">
+    {% for cat in categories %}
+        <a href="{% url 'shop:catalog' %}?category={{ cat.slug }}" class="card">
+            <h3>{{ cat.name }}</h3>
+            <p class="muted">{{ cat.description }}</p>
+        </a>
+    {% endfor %}
+</div>
+
+<h2 class="section-title">Популярные позиции в наличии</h2>
+<div class="grid-3">
+    {% for part in featured_parts %}
+        <div class="card">
+            <a href="{% url 'shop:part_detail' part.pk %}" class="part-thumb">
+                {% if part.image %}
+                    <img src="{{ part.image.url }}" alt="{{ part.name }}">
+                {% else %}
+                    <span class="sku-tag">{{ part.sku }}</span>
+                    <strong style="margin-top: 8px;">{{ part.brand }}</strong>
+                {% endif %}
+            </a>
+            <div>
+                <span class="sku-tag">{{ part.sku }}</span>
+            </div>
+            <a href="{% url 'shop:part_detail' part.pk %}"><strong>{{ part.brand }} {{ part.name }}</strong></a>
+            <div class="muted">Авто: {{ part.car_model }}</div>
+            <div class="stock-ok">В наличии: {{ part.stock }} шт.</div>
+            <div class="card-footer">
+                <span class="price">{{ part.price }} ₽</span>
+                <form action="{% url 'shop:cart_add' part.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">В корзину</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
