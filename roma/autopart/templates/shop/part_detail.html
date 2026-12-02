@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ part.brand }} {{ part.name }} — AutoPart{% endblock %}
+
+{% block content %}
+<p style="margin-bottom: 16px;">
+    <a href="{% url 'shop:catalog' %}" class="muted">← Вернуться в каталог</a>
+</p>
+
+<div class="detail-grid">
+    <div class="card">
+        <div class="part-thumb" style="height: 280px;">
+            {% if part.image %}
+                <img src="{{ part.image.url }}" alt="{{ part.name }}">
+            {% else %}
+                <span class="sku-tag" style="font-size: 1rem;">{{ part.sku }}</span>
+                <strong style="margin-top: 10px; font-size: 1.3rem;">{{ part.brand }}</strong>
+                <span class="muted">{{ part.category.name }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div><span class="sku-tag">Артикул: {{ part.sku }}</span></div>
+        <h1>{{ part.brand }} {{ part.name }}</h1>
+        <p class="muted">Категория: {{ part.category.name }}</p>
+        <p><strong>Применимость:</strong> {{ part.car_model }}</p>
+        {% if avg_rating %}
+            <p><strong>Средняя оценка:</strong> {{ avg_rating|floatformat:1 }} / 5 ★</p>
+        {% endif %}
+        <p class="muted">{{ part.description }}</p>
+
+        <div style="margin-top: 12px;">
+            {% if part.is_available and part.stock > 0 %}
+                <div class="stock-ok">В наличии на складе: {{ part.stock }} шт.</div>
+            {% else %}
+                <div class="stock-out">Нет в наличии</div>
+            {% endif %}
+        </div>
+
+        <div class="card-footer">
+            <span class="price" style="font-size: 1.7rem;">{{ part.price }} ₽</span>
+            {% if part.is_available and part.stock > 0 %}
+                <form action="{% url 'shop:cart_add' part.pk %}" method="post" style="display: flex; gap: 10px; align-items: center;">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="1" min="1" max="{{ part.stock }}" style="width: 80px;">
+                    <button type="submit" class="btn btn-primary">Добавить в корзину</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">Отзывы покупателей ({{ reviews.count }})</h2>
+
+<div class="detail-grid">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for rev in reviews %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between;">
+                    <strong>{{ rev.user.username }}</strong>
+                    <span style="color: var(--accent);">{{ rev.rating }} / 5 ★</span>
+                </div>
+                <p>{{ rev.text }}</p>
+                <span class="muted">{{ rev.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+        {% empty %}
+            <div class="card"><p class="muted">Отзывов пока нет. Будьте первым!</p></div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>Оставить отзыв</h3>
+        {% if user.is_authenticated %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Оценка</label>
+                    <select name="rating">
+                        <option value="5">5 ★ — Отлично</option>
+                        <option value="4">4 ★ — Хорошо</option>
+                        <option value="3">3 ★ — Нормально</option>
+                        <option value="2">2 ★ — Плохо</option>
+                        <option value="1">1 ★ — Не рекомендую</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ваш отзыв</label>
+                    <textarea name="text" rows="4" required placeholder="Поделитесь впечатлением о качестве детали..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Опубликовать</button>
+            </form>
+        {% else %}
+            <p class="muted">Чтобы оставить отзыв, <a href="{% url 'shop:login' %}" style="color: var(--accent);">войдите в аккаунт</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог запчастей — AutoPart{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Каталог запчастей</h1>
+
+<form method="get" class="filter-box">
+    <div>
+        <label class="muted">Поиск (артикул, название, авто)</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="Артикул или модель авто...">
+    </div>
+    <div>
+        <label class="muted">Категория</label>
+        <select name="category">
+            <option value="">Все категории</option>
+            {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if current_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="muted">Бренд</label>
+        <select name="brand">
+            <option value="">Все бренды</option>
+            {% for b in brands %}
+                <option value="{{ b }}" {% if current_brand == b %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="muted">Сортировка</label>
+        <select name="sort">
+            <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+        </select>
+    </div>
+    <div style="display: flex; gap: 8px;">
+        <button type="submit" class="btn btn-primary">Применить</button>
+        <a href="{% url 'shop:catalog' %}" class="btn btn-secondary">Сброс</a>
+    </div>
+</form>
+
+{% if parts %}
+    <div class="grid-3">
+        {% for part in parts %}
+            <div class="card">
+                <a href="{% url 'shop:part_detail' part.pk %}" class="part-thumb">
+                    {% if part.image %}
+                        <img src="{{ part.image.url }}" alt="{{ part.name }}">
+                    {% else %}
+                        <span class="sku-tag">{{ part.sku }}</span>
+                        <strong style="margin-top: 8px;">{{ part.brand }}</strong>
+                    {% endif %}
+                </a>
+                <div class="muted">{{ part.category.name }}</div>
+                <a href="{% url 'shop:part_detail' part.pk %}"><strong>{{ part.brand }} {{ part.name }}</strong></a>
+                <div class="muted">Совместимость: {{ part.car_model }}</div>
+                {% if part.is_available and part.stock > 0 %}
+                    <div class="stock-ok">В наличии: {{ part.stock }} шт.</div>
+                {% else %}
+                    <div class="stock-out">Нет в наличии</div>
+                {% endif %}
+                <div class="card-footer">
+                    <span class="price">{{ part.price }} ₽</span>
+                    {% if part.is_available and part.stock > 0 %}
+                        <form action="{% url 'shop:cart_add' part.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">В корзину</button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-secondary btn-sm" disabled>Недоступно</button>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p class="muted">По заданным фильтрам запчасти не найдены. Попробуйте изменить запрос.</p>
+    </div>
+{% endif %}
+{% endblock %}
