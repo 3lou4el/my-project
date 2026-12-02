@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог — NaturaBox{% endblock %}
+
+{% block content %}
+<div class="catalog-header">
+    <div>
+        <span class="section-kicker">Магазин</span>
+        <h1 class="page-title" style="margin: 4px 0 6px;">
+            {% if only_boxes == '1' %}
+                Подарочные боксы
+            {% elif active_category_obj %}
+                {{ active_category_obj.name }}
+            {% else %}
+                Каталог средств
+            {% endif %}
+        </h1>
+        <p class="muted-text">Найдено позиций: {{ products|length }}</p>
+    </div>
+</div>
+
+<section class="filters-panel">
+    <div class="filters-top">
+        <form method="get" class="search-form">
+            {% if active_category %}
+                <input type="hidden" name="category" value="{{ active_category }}">
+            {% endif %}
+            {% if only_boxes == '1' %}
+                <input type="hidden" name="boxes" value="1">
+            {% endif %}
+
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Найти крем, сыворотку или бокс..."
+                class="input input-search"
+            >
+
+            <select name="skin_type" class="select" onchange="this.form.submit()">
+                <option value="">Любой тип кожи</option>
+                {% for code, label in skin_types %}
+                    <option value="{{ code }}" {% if active_skin == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="sort" class="select" onchange="this.form.submit()">
+                <option value="">Сначала новинки</option>
+                <option value="price_asc" {% if active_sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                <option value="price_desc" {% if active_sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary">Найти</button>
+
+            {% if active_category or active_skin or only_boxes or query or active_sort %}
+                <a href="{% url 'catalog' %}" class="btn btn-outline">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="pills">
+        <a href="{% url 'catalog' %}" class="pill {% if not active_category and only_boxes != '1' %}active{% endif %}">
+            Все средства
+        </a>
+        <a href="{% url 'catalog' %}?boxes=1" class="pill pill-accent {% if only_boxes == '1' %}active{% endif %}">
+            Подарочные боксы
+        </a>
+        {% for cat in categories %}
+            <a href="{% url 'catalog' %}?category={{ cat.slug }}" class="pill {% if active_category == cat.slug %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grid">
+    {% for product in products %}
+        <article class="card">
+            <a href="{% url 'product_detail' product.pk %}" class="card-media">
+                {% if product.is_gift_box %}
+                    <span class="badge-box">Подарочный бокс</span>
+                {% endif %}
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="card-placeholder">NaturaBox</div>
+                {% endif %}
+            </a>
+            <div class="card-body">
+                <div class="card-meta">
+                    <span>{{ product.category.name }}</span>
+                    <span>{{ product.volume }}</span>
+                </div>
+                <a href="{% url 'product_detail' product.pk %}" class="card-title">{{ product.name }}</a>
+                <div class="card-tags">Тип кожи: {{ product.get_skin_type_display }}</div>
+
+                <div class="card-footer">
+                    <span class="price">{{ product.price|floatformat:0 }} ₽</span>
+                    {% if product.stock > 0 %}
+                        <a href="{% url 'cart_add' product.pk %}" class="btn btn-primary">В корзину</a>
+                    {% else %}
+                        <span class="btn btn-disabled">Нет в наличии</span>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-box" style="grid-column: 1 / -1;">
+            <h3>Ничего не найдено</h3>
+            <p>Попробуйте изменить параметры поиска или сбросить фильтры.</p>
+            <a href="{% url 'catalog' %}" class="btn btn-primary">Показать весь каталог</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

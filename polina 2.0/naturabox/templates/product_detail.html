@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} — NaturaBox{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'index' %}">Главная</a> /
+    <a href="{% url 'catalog' %}">Каталог</a> /
+    <a href="{% url 'catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> /
+    <span>{{ product.name }}</span>
+</div>
+
+<section class="detail-grid">
+    <div class="detail-media">
+        {% if product.is_gift_box %}
+            <span class="badge-box">Подарочный бокс</span>
+        {% endif %}
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="card-placeholder">NaturaBox</div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        {% if product.is_gift_box %}
+            <span class="hero-tag">Подарочный бьюти-бокс</span>
+        {% else %}
+            <span class="hero-tag">{{ product.category.name }}</span>
+        {% endif %}
+
+        <h1>{{ product.name }}</h1>
+        <div class="detail-price">{{ product.price|floatformat:0 }} ₽</div>
+
+        <div class="spec-list">
+            <div class="spec-item">
+                <span>Объем / Формат</span>
+                <strong>{{ product.volume }}</strong>
+            </div>
+            <div class="spec-item">
+                <span>Тип кожи</span>
+                <strong>{{ product.get_skin_type_display }}</strong>
+            </div>
+            <div class="spec-item">
+                <span>Наличие на складе</span>
+                <strong>
+                    {% if product.stock > 0 %}
+                        В наличии ({{ product.stock }} шт.)
+                    {% else %}
+                        Нет в наличии
+                    {% endif %}
+                </strong>
+            </div>
+            <div class="spec-item">
+                <span>Упаковка</span>
+                <strong>{% if product.is_gift_box %}Крафт-бокс с лентой{% else %}Эко-флакон{% endif %}</strong>
+            </div>
+        </div>
+
+        <div class="detail-desc">
+            {{ product.description|default:"Натуральная формула на основе растительных экстрактов, гидролатов и масел холодного отжима. Без парабенов и силиконов." }}
+        </div>
+
+        <div class="detail-actions">
+            {% if product.stock > 0 %}
+                <a href="{% url 'cart_add' product.pk %}" class="btn btn-primary btn-lg">Добавить в корзину</a>
+            {% else %}
+                <span class="btn btn-disabled btn-lg">Нет в наличии</span>
+            {% endif %}
+            <a href="{% url 'catalog' %}" class="btn btn-outline btn-lg">В каталог</a>
+        </div>
+
+        <div class="detail-perks">
+            <div class="perk-item">🌿 98% органический состав</div>
+            <div class="perk-item">📦 Бережная эко-упаковка</div>
+            <div class="perk-item">✨ Отправка в течение 24 часов</div>
+        </div>
+    </div>
+</section>
+
+{% if related_products %}
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-kicker">Дополните уход</span>
+            <h2>Похожие средства</h2>
+        </div>
+        <a href="{% url 'catalog' %}?category={{ product.category.slug }}" class="link-arrow">Все в категории →</a>
+    </div>
+
+    <div class="grid">
+        {% for item in related_products %}
+            <article class="card">
+                <a href="{% url 'product_detail' item.pk %}" class="card-media">
+                    {% if item.is_gift_box %}
+                        <span class="badge-box">Подарочный бокс</span>
+                    {% endif %}
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="card-placeholder">NaturaBox</div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <span>{{ item.category.name }}</span>
+                        <span>{{ item.volume }}</span>
+                    </div>
+                    <a href="{% url 'product_detail' item.pk %}" class="card-title">{{ item.name }}</a>
+                    <div class="card-tags">Тип кожи: {{ item.get_skin_type_display }}</div>
+
+                    <div class="card-footer">
+                        <span class="price">{{ item.price|floatformat:0 }} ₽</span>
+                        {% if item.stock > 0 %}
+                            <a href="{% url 'cart_add' item.pk %}" class="btn btn-primary">В корзину</a>
+                        {% else %}
+                            <span class="btn btn-disabled">Нет в наличии</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

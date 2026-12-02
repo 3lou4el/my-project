@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход — NaturaBox{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <span class="hero-tag">Личный кабинет</span>
+        <h1>С возвращением</h1>
+        <p class="auth-subtitle">Войдите, чтобы отслеживать заказы и быстрее оформлять доставку.</p>
+
+        <form method="post" action="{% url 'login' %}" class="auth-form">
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="form-control"
+                    placeholder="Введите логин"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Введите пароль"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+                Войти
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ №{{ order.id }} оформлен — NaturaBox{% endblock %}
+
+{% block content %}
+<div class="success-card">
+    <div class="success-icon">✓</div>
+    <span class="hero-tag">Заказ принят</span>
+    <h1>Спасибо за покупку!</h1>
+    <p class="muted-text" style="margin-bottom: 24px;">
+        Заказ <strong>№{{ order.id }}</strong> на имя <strong>{{ order.customer_name }}</strong> передан в сборку.<br>
+        Мы свяжемся с вами по номеру {{ order.phone }} для подтверждения доставки.
+    </p>
+
+    <div class="order-summary-list">
+        {% for item in order.items.all %}
+            <div class="order-summary-row">
+                <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                <strong>{{ item.price|floatformat:0 }} ₽</strong>
+            </div>
+        {% endfor %}
+        <div class="order-summary-total">
+            <span>Итого</span>
+            <strong>{{ order.total_price|floatformat:0 }} ₽</strong>
+        </div>
+    </div>
+
+    <div class="hero-actions" style="justify-content: center; margin-top: 28px;">
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="btn btn-primary">Мои заказы</a>
+        {% endif %}
+        <a href="{% url 'catalog' %}" class="btn btn-outline">Вернуться в каталог</a>
+    </div>
+</div>
+{% endblock %}

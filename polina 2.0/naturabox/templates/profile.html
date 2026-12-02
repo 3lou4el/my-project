@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет — NaturaBox{% endblock %}
+
+{% block content %}
+<div class="catalog-header">
+    <div>
+        <span class="section-kicker">Аккаунт</span>
+        <h1 class="page-title" style="margin: 4px 0 6px;">Личный кабинет</h1>
+    </div>
+    <a href="{% url 'logout' %}" class="btn btn-outline">Выйти из аккаунта</a>
+</div>
+
+<section class="profile-layout">
+    <aside class="profile-card">
+        <div class="profile-avatar-lg">{{ user.username|slice:":1"|upper }}</div>
+        <h2>{{ user.first_name|default:user.username }}</h2>
+        <p class="muted-text">@{{ user.username }}</p>
+
+        <div class="profile-meta">
+            <div class="profile-meta-row">
+                <span>Email</span>
+                <strong>{{ user.email|default:"Не указан" }}</strong>
+            </div>
+            <div class="profile-meta-row">
+                <span>Всего заказов</span>
+                <strong>{{ orders|length }}</strong>
+            </div>
+            <div class="profile-meta-row">
+                <span>Дата регистрации</span>
+                <strong>{{ user.date_joined|date:"d.m.Y" }}</strong>
+            </div>
+        </div>
+
+        <a href="{% url 'catalog' %}" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+            Перейти к покупкам
+        </a>
+    </aside>
+
+    <div class="profile-orders">
+        <h2 class="section-subtitle">История заказов</h2>
+
+        {% if orders %}
+            <div class="orders-list">
+                {% for order in orders %}
+                    <article class="order-card">
+                        <div class="order-card-head">
+                            <div>
+                                <h3>Заказ №{{ order.id }}</h3>
+                                <span class="muted-text">{{ order.created_at|date:"d.m.Y в H:i" }}</span>
+                            </div>
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="order-items-list">
+                            {% for item in order.items.all %}
+                                <div class="order-item-row">
+                                    <a href="{% url 'product_detail' item.product.pk %}">{{ item.product.name }}</a>
+                                    <span>{{ item.quantity }} шт. × {{ item.price|floatformat:0 }} ₽</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="order-card-foot">
+                            <div class="order-delivery">
+                                <span>Доставка: {{ order.address }}</span>
+                                <span>Тел.: {{ order.phone }}</span>
+                            </div>
+                            <div class="price">{{ order.total_price|floatformat:0 }} ₽</div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-box">
+                <h3>У вас пока нет заказов</h3>
+                <p>Выберите уходовые средства или готовый подарочный бокс в каталоге.</p>
+                <a href="{% url 'catalog' %}" class="btn btn-primary">Открыть каталог</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

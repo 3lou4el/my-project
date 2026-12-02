@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — NaturaBox{% endblock %}
+
+{% block content %}
+<div class="catalog-header">
+    <div>
+        <span class="section-kicker">Оформление</span>
+        <h1 class="page-title" style="margin: 4px 0 6px;">Ваша корзина</h1>
+        {% if items %}
+            <p class="muted-text">Товаров в корзине: {{ cart_count }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if items %}
+    <div class="cart-layout">
+        <div class="cart-list">
+            {% for item in items %}
+                <div class="cart-item">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-thumb">
+                    {% else %}
+                        <div class="cart-thumb card-placeholder" style="font-size: 14px;">NB</div>
+                    {% endif %}
+
+                    <div class="cart-item-info">
+                        <a href="{% url 'product_detail' item.product.pk %}" class="cart-item-title">{{ item.product.name }}</a>
+                        <div class="cart-item-meta">
+                            {{ item.product.volume }} • {{ item.product.price|floatformat:0 }} ₽ / шт.
+                        </div>
+
+                        <div class="qty-controls">
+                            <a href="{% url 'cart_decrease' item.product.pk %}" class="qty-btn" title="Уменьшить">−</a>
+                            <span class="qty-value">{{ item.quantity }}</span>
+                            <a href="{% url 'cart_add' item.product.pk %}" class="qty-btn" title="Увеличить">+</a>
+                        </div>
+                    </div>
+
+                    <div class="cart-item-right">
+                        <div class="price">{{ item.subtotal|floatformat:0 }} ₽</div>
+                        <a href="{% url 'cart_remove' item.product.pk %}" class="remove-link">Удалить</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="checkout-box">
+            <h2>Данные для доставки</h2>
+
+            {% if not user.is_authenticated %}
+                <div class="auth-hint">
+                    <a href="{% url 'login' %}?next={% url 'cart' %}">Войдите в аккаунт</a>, чтобы сохранить этот заказ в истории личного кабинета.
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="customer_name">ФИО получателя</label>
+                    <input
+                        type="text"
+                        id="customer_name"
+                        name="customer_name"
+                        class="form-control"
+                        value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% endif %}"
+                        placeholder="Иванова Анна Сергеевна"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Телефон</label>
+                    <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        class="form-control"
+                        placeholder="+7 (900) 000-00-00"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Адрес доставки</label>
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="3"
+                        class="form-control"
+                        placeholder="Город, улица, дом, квартира"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="total-row">
+                    <span>Итого к оплате</span>
+                    <span>{{ total_price|floatformat:0 }} ₽</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Подтвердить заказ
+                </button>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-box" style="margin-bottom: 72px;">
+        <h3>Корзина пока пуста</h3>
+        <p>Загляните в каталог — там ждут натуральные сыворотки, кремы и подарочные боксы.</p>
+        <div class="hero-actions" style="justify-content: center;">
+            <a href="{% url 'catalog' %}" class="btn btn-primary">Перейти в каталог</a>
+            <a href="{% url 'catalog' %}?boxes=1" class="btn btn-outline">Подарочные боксы</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}NaturaBox — Главная{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="hero-tag">Botanical Skincare & Gift Boxes</span>
+        <h1>Чистый уход, собранный с заботой о вашей коже</h1>
+        <p>
+            Натуральные сыворотки, кремы и готовые подарочные бьюти-боксы без парабенов,
+            силиконов и агрессивных отдушек.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'catalog' %}" class="btn btn-primary btn-lg">Перейти в каталог</a>
+            <a href="{% url 'catalog' %}?boxes=1" class="btn btn-outline btn-lg">Подарочные боксы</a>
+        </div>
+    </div>
+
+    <div class="hero-stats">
+        <div class="stat-card">
+            <strong>98%</strong>
+            <span>Натуральных экстрактов и масел</span>
+        </div>
+        <div class="stat-card">
+            <strong>Eco</strong>
+            <span>Крафтовая подарочная упаковка</span>
+        </div>
+        <div class="stat-card">
+            <strong>24 ч</strong>
+            <span>Бережная сборка каждого заказа</span>
+        </div>
+        <div class="stat-card">
+            <strong>0%</strong>
+            <span>Парабенов и тестов на животных</span>
+        </div>
+    </div>
+</section>
+
+<!-- Категории -->
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-kicker">Коллекции</span>
+            <h2>Подберите ритуал ухода</h2>
+        </div>
+        <a href="{% url 'catalog' %}" class="link-arrow">Смотреть всё →</a>
+    </div>
+
+    <div class="category-grid">
+        {% for cat in categories %}
+            <a href="{% url 'catalog' %}?category={{ cat.slug }}" class="category-card">
+                <span class="category-index">0{{ forloop.counter }}</span>
+                <h3>{{ cat.name }}</h3>
+                <span class="category-link">Перейти в раздел →</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Подарочные боксы -->
+{% if gift_boxes %}
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-kicker">Готовые решения</span>
+            <h2>Подарочные бьюти-боксы</h2>
+        </div>
+        <a href="{% url 'catalog' %}?boxes=1" class="link-arrow">Все боксы →</a>
+    </div>
+
+    <div class="grid">
+        {% for product in gift_boxes %}
+            <article class="card">
+                <a href="{% url 'product_detail' product.pk %}" class="card-media">
+                    <span class="badge-box">Подарочный бокс</span>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-placeholder">NaturaBox</div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <span>{{ product.category.name }}</span>
+                        <span>{{ product.volume }}</span>
+                    </div>
+                    <a href="{% url 'product_detail' product.pk %}" class="card-title">{{ product.name }}</a>
+                    <div class="card-tags">Тип кожи: {{ product.get_skin_type_display }}</div>
+
+                    <div class="card-footer">
+                        <span class="price">{{ product.price|floatformat:0 }} ₽</span>
+                        {% if product.stock > 0 %}
+                            <a href="{% url 'cart_add' product.pk %}" class="btn btn-primary">В корзину</a>
+                        {% else %}
+                            <span class="btn btn-disabled">Нет в наличии</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Популярные средства -->
+<section class="home-section">
+    <div class="section-head">
+        <div>
+            <span class="section-kicker">Выбор покупателей</span>
+            <h2>Популярные средства</h2>
+        </div>
+        <a href="{% url 'catalog' %}" class="link-arrow">Весь каталог →</a>
+    </div>
+
+    <div class="grid">
+        {% for product in featured_products %}
+            <article class="card">
+                <a href="{% url 'product_detail' product.pk %}" class="card-media">
+                    {% if product.is_gift_box %}
+                        <span class="badge-box">Подарочный бокс</span>
+                    {% endif %}
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-placeholder">NaturaBox</div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <span>{{ product.category.name }}</span>
+                        <span>{{ product.volume }}</span>
+                    </div>
+                    <a href="{% url 'product_detail' product.pk %}" class="card-title">{{ product.name }}</a>
+                    <div class="card-tags">Тип кожи: {{ product.get_skin_type_display }}</div>
+
+                    <div class="card-footer">
+                        <span class="price">{{ product.price|floatformat:0 }} ₽</span>
+                        {% if product.stock > 0 %}
+                            <a href="{% url 'cart_add' product.pk %}" class="btn btn-primary">В корзину</a>
+                        {% else %}
+                            <span class="btn btn-disabled">Нет в наличии</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty-note">Товары скоро появятся в каталоге.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Философия бренда -->
+<section class="philosophy-banner">
+    <div class="philosophy-content">
+        <span class="hero-tag">Философия NaturaBox</span>
+        <h2>Минимализм в составе, максимум пользы для кожи</h2>
+        <p>
+            Мы собираем формулы на основе растительных гидролатов, церамидов и масел холодного отжима.
+            Каждый бокс упаковывается вручную в перерабатываемый крафт с открыткой внутри.
+        </p>
+    </div>
+    <div class="philosophy-steps">
+        <div class="step-item">
+            <span>01</span>
+            <div>
+                <strong>Прозрачный состав</strong>
+                <p>Только понятные активы с доказанной эффективностью.</p>
+            </div>
+        </div>
+        <div class="step-item">
+            <span>02</span>
+            <div>
+                <strong>Индивидуальный подбор</strong>
+                <p>Удобная фильтрация в каталоге под ваш тип кожи.</p>
+            </div>
+        </div>
+        <div class="step-item">
+            <span>03</span>
+            <div>
+                <strong>Готово к вручению</strong>
+                <p>Боксы приходят в эстетичной подарочной коробке с лентой.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

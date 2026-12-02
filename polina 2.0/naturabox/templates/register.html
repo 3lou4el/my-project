@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — NaturaBox{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <span class="hero-tag">Создать профиль</span>
+        <h1>Регистрация</h1>
+        <p class="auth-subtitle">Сохраняйте историю покупок и оформляйте боксы в пару кликов.</p>
+
+        <form method="post" action="{% url 'register' %}" class="auth-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="first_name">Ваше имя</label>
+                <input
+                    type="text"
+                    id="first_name"
+                    name="first_name"
+                    class="form-control"
+                    value="{{ form_data.first_name|default:'' }}"
+                    placeholder="Анна"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="form-control"
+                    value="{{ form_data.username|default:'' }}"
+                    placeholder="anna_skin"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Электронная почта</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control"
+                    value="{{ form_data.email|default:'' }}"
+                    placeholder="anna@example.com"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password1">Пароль</label>
+                <input
+                    type="password"
+                    id="password1"
+                    name="password1"
+                    class="form-control"
+                    placeholder="Минимум 6 символов"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password2">Повторите пароль</label>
+                <input
+                    type="password"
+                    id="password2"
+                    name="password2"
+                    class="form-control"
+                    placeholder="Повторите пароль"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+                Создать аккаунт
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
